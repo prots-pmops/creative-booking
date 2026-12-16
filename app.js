@@ -27,8 +27,8 @@ fetch('./data/data.json?v=' + Date.now(), { cache: 'no-store' })
 
 
 var MONTHS_FULL = ["January","February","March","April","May","June","July","August","September","October","November","December"];
-var INITIALS = {"Renny":"R","Bernetta":"Be","Celine":"Ce","CJ":"CJ","Jolynn":"Jo","Tristan":"Tr","Riduwan":"Ri","Sherman":"Sh","Rachel":"Ra","Beverly":"Bev","Cher":"Ch","Sue":"Su","Chloe":"Cl"};
-var BG = {"Renny":"#b8f0ff","Bernetta":"#f3c6e3","Celine":"#ffe14d","CJ":"#c8e8d8","Jolynn":"#e8e8e8","Tristan":"#ffb3b3","Riduwan":"#dccdf5","Sherman":"#fcc88a","Rachel":"#b7cbdb","Beverly":"#fecdbd","Cher":"#c6c09c","Sue":"#e6c8f5","Chloe":"#a8dadc"};
+var INITIALS = {"Renny":"R","Bernetta":"Be","Celine":"Ce","CJ":"CJ","Jolynn":"Jo","Riduwan":"Ri","Sherman":"Sh","Rachel":"Ra","Beverly":"Bev","Cher":"Ch","Sue":"Su","Chloe":"Cl"};
+var BG = {"Renny":"#b8f0ff","Bernetta":"#f3c6e3","Celine":"#ffe14d","CJ":"#c8e8d8","Jolynn":"#e8e8e8","Riduwan":"#dccdf5","Sherman":"#fcc88a","Rachel":"#b7cbdb","Beverly":"#fecdbd","Cher":"#c6c09c","Sue":"#e6c8f5","Chloe":"#a8dadc"};
 var calState = {person: "Renny", month: "2026-12"};
 var bridge = (window.hatchWidget && window.hatchWidget.getState) ? window.hatchWidget : null;
 if (bridge) { try { var s = bridge.getState({person:"Renny", month:"2026-12"}); if (s && s.person) calState = s; } catch(e){} }
@@ -88,6 +88,15 @@ function renderCal(){
     if ((CAL.wfh[p]||[]).indexOf(ds) !== -1) inner += '<div class="wfh">🏠 WFH (abnormal — Tue/Thu are normal WFH days)</div>';
     (CAL.bookings[p] && CAL.bookings[p][ds] || []).forEach(function(b){ inner += '<div class="booking">'+esc(b)+'</div>'; });
     if (CAL.ph && CAL.ph[ds]) inner += '<div class="ph">🎉 '+esc(CAL.ph[ds])+' — public holiday</div>';
+    var alist = (!isWknd && CAL.spans && CAL.spans[p]) ? CAL.spans[p].filter(function(sp){ return sp.start <= ds && ds <= sp.end; }) : [];
+    if (alist.length) {
+      var ovn = alist.filter(function(sp){ return !sp.done && !sp.blocked && sp.deadline && ds > sp.deadline; }).length;
+      alist.sort(function(a,b){ var ao=(!a.done&&!a.blocked&&a.deadline&&ds>a.deadline)?0:1, bo=(!b.done&&!b.blocked&&b.deadline&&ds>b.deadline)?0:1; if(ao!==bo) return ao-bo; return (a.deadline||"9999") < (b.deadline||"9999") ? -1 : 1; });
+      inner += '<details class="activebriefs'+(ovn?' hasoverdue':'')+'"><summary>🟣 '+alist.length+' active brief'+(alist.length!==1?'s':'')+(ovn?' · 🔴 '+ovn+' overdue':'')+'</summary><ul>'
+        + alist.map(function(sp){ var ov=!sp.done&&!sp.blocked&&sp.deadline&&ds>sp.deadline;
+            return '<li>'+esc(sp.board)+' — '+esc(sp.main)+' / '+esc(sp.sub)+'<br><span style="color:#555">'+(sp.brief?('brief in '+esc(sp.brief)+' · '):'')+(sp.deadline?('due '+esc(sp.deadline)+' · '):'no deadline · ')+esc(sp.status)+(ov?' · <span class="ovtag">OVERDUE</span>':'')+'</span></li>'; }).join("")
+        + '</ul></details>';
+    }
     tlist.forEach(function(t){
       var isOver = !t.done && ds < "2026-12-16";
       inner += '<div class="task'+(t.done?" done":"")+'">'+(t.done?"✓ ":"")+esc(t.board)+' — '+esc(t.sub)+'<br><span style="color:#555">'+esc(t.status)+(t.hrs?" · "+esc(t.hrs)+"h":"")+(isOver?' · <span class="ovtag">OVERDUE</span>':"")+'</span></div>';
@@ -95,7 +104,7 @@ function renderCal(){
     (CAL.cleared[p] && CAL.cleared[p][ds] || []).forEach(function(cl){
       inner += '<div class="cleared">✓ Cleared — '+esc(cl.board)+' — '+esc(cl.sub)+'<br><span style="color:#555">'+(cl.deadline?("due "+esc(cl.deadline)):"no deadline")+(cl.hrs?" · "+esc(cl.hrs)+"h":"")+'</span></div>';
     });
-    if (!tlist.length && !slist.length) inner += '<div class="noTask">No task due</div>';
+    if (!tlist.length && !slist.length && !alist.length) inner += '<div class="noTask">No task due</div>';
     var onLeave = (CAL.leave[p]||[]).some(function(lv){ return ds>=lv[0] && ds<=lv[1]; });
     var isPh = !!(CAL.ph && CAL.ph[ds]);
     cells += '<div class="day'+(isToday?" today":"")+(onLeave?" leaveDay":"")+(isPh?" phDay":"")+'">'+inner+'</div>';
