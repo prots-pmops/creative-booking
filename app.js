@@ -27,8 +27,8 @@ fetch('./data/data.json?v=' + Date.now(), { cache: 'no-store' })
 
 
 var MONTHS_FULL = ["January","February","March","April","May","June","July","August","September","October","November","December"];
-var INITIALS = {"Renny":"R","Bernetta":"Be","Celine":"Ce","CJ":"CJ","Jolynn":"Jo","Tristan":"Tr","Riduwan":"Ri","Sherman":"Sh","Rachel":"Ra","Beverly":"Bev","Cher":"Ch","Sue":"Su"};
-var BG = {"Renny":"#b8f0ff","Bernetta":"#f3c6e3","Celine":"#ffe14d","CJ":"#c8e8d8","Jolynn":"#e8e8e8","Tristan":"#ffb3b3","Riduwan":"#dccdf5","Sherman":"#fcc88a","Rachel":"#b7cbdb","Beverly":"#fecdbd","Cher":"#c6c09c","Sue":"#e6c8f5"};
+var INITIALS = {"Renny":"R","Bernetta":"Be","Celine":"Ce","CJ":"CJ","Jolynn":"Jo","Tristan":"Tr","Riduwan":"Ri","Sherman":"Sh","Rachel":"Ra","Beverly":"Bev","Cher":"Ch","Sue":"Su","Chloe":"Cl"};
+var BG = {"Renny":"#b8f0ff","Bernetta":"#f3c6e3","Celine":"#ffe14d","CJ":"#c8e8d8","Jolynn":"#e8e8e8","Tristan":"#ffb3b3","Riduwan":"#dccdf5","Sherman":"#fcc88a","Rachel":"#b7cbdb","Beverly":"#fecdbd","Cher":"#c6c09c","Sue":"#e6c8f5","Chloe":"#a8dadc"};
 var calState = {person: "Renny", month: "2026-12"};
 var bridge = (window.hatchWidget && window.hatchWidget.getState) ? window.hatchWidget : null;
 if (bridge) { try { var s = bridge.getState({person:"Renny", month:"2026-12"}); if (s && s.person) calState = s; } catch(e){} }
