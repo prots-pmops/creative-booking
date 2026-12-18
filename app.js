@@ -31,7 +31,7 @@ var INITIALS = {"Renny":"R","Bernetta":"Be","Celine":"Ce","CJ":"CJ","Jolynn":"Jo
 var BG = {"Renny":"#b8f0ff","Bernetta":"#f3c6e3","Celine":"#ffe14d","CJ":"#c8e8d8","Jolynn":"#e8e8e8","Riduwan":"#dccdf5","Sherman":"#fcc88a","Rachel":"#b7cbdb","Beverly":"#fecdbd","Cher":"#c6c09c","Chloe":"#a8dadc"};
 var calState = {person: "Renny", month: "2026-12"};
 var bridge = (window.hatchWidget && window.hatchWidget.getState) ? window.hatchWidget : null;
-if (bridge) { try { var s = bridge.getState({person:"Renny", month:"2026-12"}); if (s && s.person) calState = s; } catch(e){} }
+if (bridge) { try { var s = bridge.getState({person:"Renny", month:"2026-12"}); if (s && s.person) calState = s; if (calState.month < "2026-12" || calState.month > "2027-02") calState.month = "2026-12"; } catch(e){} }
 function saveCal(){ if (bridge) { try { bridge.setState(calState); } catch(e){} } }
 function esc(s){ return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
 function avatarInner(p){
@@ -68,9 +68,9 @@ function renderCal(){
   else { dav.textContent = INITIALS[p]; dav.style.background = BG[p]; }
   document.getElementById("dName").textContent = p;
   document.getElementById("dRole").textContent = CAL.roles[p];
-  var key = m===9?"oct":m===10?"nov":"dec";
+  var key = calState.month;
   var c = CAL.counts[p];
-  document.getElementById("dSummary").textContent = c[key]+" Monday tasks due in "+MONTHS_FULL[m]+" "+y+" · "+(c[key+"_cleared"]||0)+" cleared that month · "+c[key+"_shoots"]+" shoot day(s) booked";
+  document.getElementById("dSummary").textContent = (c[key]||0)+" Monday tasks due in "+MONTHS_FULL[m]+" "+y+" · "+(c[key+"_cleared"]||0)+" cleared that month · "+c[key+"_shoots"]+" shoot day(s) booked";
   document.getElementById("dMonth").textContent = MONTHS_FULL[m]+" "+y;
   var first = new Date(y,m,1); var days = new Date(y,m+1,0).getDate();
   var offset = (first.getDay()+6)%7;
@@ -115,13 +115,13 @@ function renderCal(){
 document.getElementById("dPrev").onclick = function(){
   var parts = calState.month.split("-"); var y = parseInt(parts[0],10), m = parseInt(parts[1],10)-1;
   var d = new Date(y, m-1, 1);
-  if (d < new Date(2026,9,1)) return;
+  if (calState.month <= "2026-12") return;
   calState.month = d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0"); saveCal(); renderCal();
 };
 document.getElementById("dNext").onclick = function(){
   var parts = calState.month.split("-"); var y = parseInt(parts[0],10), m = parseInt(parts[1],10)-1;
   var d = new Date(y, m+1, 1);
-  if (d > new Date(2026,11,1)) return;
+  if (calState.month >= "2027-02") return;
   calState.month = d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0"); saveCal(); renderCal();
 };
 if (bridge && window.addEventListener) { window.addEventListener("hatch-widget-state", function(e){ if (e.detail && e.detail.state) { calState = e.detail.state; renderSide(); renderCal(); } }); }
