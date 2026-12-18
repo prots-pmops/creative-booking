@@ -70,7 +70,7 @@ function renderCal(){
   document.getElementById("dRole").textContent = CAL.roles[p];
   var key = calState.month;
   var c = CAL.counts[p];
-  document.getElementById("dSummary").textContent = (c[key]||0)+" Monday tasks due in "+MONTHS_FULL[m]+" "+y+" · "+(c[key+"_cleared"]||0)+" cleared that month · "+c[key+"_shoots"]+" shoot day(s) booked";
+  document.getElementById("dSummary").textContent = (c[key]||0)+" open Monday tasks due in "+MONTHS_FULL[m]+" "+y+" · "+c[key+"_shoots"]+" shoot day(s) booked";
   document.getElementById("dMonth").textContent = MONTHS_FULL[m]+" "+y;
   var first = new Date(y,m,1); var days = new Date(y,m+1,0).getDate();
   var offset = (first.getDay()+6)%7;
@@ -98,11 +98,8 @@ function renderCal(){
         + '</ul></details>';
     }
     tlist.forEach(function(t){
-      var isOver = !t.done && ds < "2026-12-18";
-      inner += '<div class="task'+(t.done?" done":"")+'">'+(t.done?"✓ ":"")+esc(t.board)+' — '+esc(t.sub)+'<br><span style="color:#555">'+esc(t.status)+(t.hrs?" · "+esc(t.hrs)+"h":"")+(isOver?' · <span class="ovtag">OVERDUE</span>':"")+'</span></div>';
-    });
-    (CAL.cleared[p] && CAL.cleared[p][ds] || []).forEach(function(cl){
-      inner += '<div class="cleared">✓ Cleared — '+esc(cl.board)+' — '+esc(cl.sub)+'<br><span style="color:#555">'+(cl.deadline?("due "+esc(cl.deadline)):"no deadline")+(cl.hrs?" · "+esc(cl.hrs)+"h":"")+'</span></div>';
+      var isOver = ds < "2026-12-18";
+      inner += '<div class="task">'+esc(t.board)+' — '+esc(t.sub)+'<br><span style="color:#555">'+esc(t.status)+(t.hrs?" · "+esc(t.hrs)+"h":"")+(isOver?' · <span class="ovtag">OVERDUE</span>':"")+'</span></div>';
     });
     if (!tlist.length && !slist.length && !alist.length) inner += '<div class="noTask">No task due</div>';
     var onLeave = (CAL.leave[p]||[]).some(function(lv){ return ds>=lv[0] && ds<=lv[1]; });
