@@ -29,9 +29,9 @@ fetch('./data/data.json?v=' + Date.now(), { cache: 'no-store' })
 var MONTHS_FULL = ["January","February","March","April","May","June","July","August","September","October","November","December"];
 var INITIALS = {"Renny":"R","Bernetta":"Be","Celine":"Ce","CJ":"CJ","Jolynn":"Jo","Riduwan":"Ri","Sherman":"Sh","Rachel":"Ra","Beverly":"Bev","Cher":"Ch","Chloe":"Cl"};
 var BG = {"Renny":"#b8f0ff","Bernetta":"#f3c6e3","Celine":"#ffe14d","CJ":"#c8e8d8","Jolynn":"#e8e8e8","Riduwan":"#dccdf5","Sherman":"#fcc88a","Rachel":"#b7cbdb","Beverly":"#fecdbd","Cher":"#c6c09c","Chloe":"#a8dadc"};
-var calState = {person: "Renny", month: "2026-12"};
+var calState = {person: "Renny", month: "2027-01"};
 var bridge = (window.hatchWidget && window.hatchWidget.getState) ? window.hatchWidget : null;
-if (bridge) { try { var s = bridge.getState({person:"Renny", month:"2026-12"}); if (s && s.person) calState = s; if (calState.month < "2026-12" || calState.month > "2027-02") calState.month = "2026-12"; } catch(e){} }
+if (bridge) { try { var s = bridge.getState({person:"Renny", month:"2027-01"}); if (s && s.person) calState = s; if (calState.month < "2027-01" || calState.month > "2027-03") calState.month = "2027-01"; } catch(e){} }
 function saveCal(){ if (bridge) { try { bridge.setState(calState); } catch(e){} } }
 function esc(s){ return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
 function avatarInner(p){
@@ -81,7 +81,7 @@ function renderCal(){
     var tlist = (CAL.tasks[p] && CAL.tasks[p][ds]) || [];
     var slist = (CAL.shoots[p] && CAL.shoots[p][ds]) || [];
     var isWknd = [0,6].indexOf(new Date(y,m,day).getDay()) !== -1;
-    var isToday = ds === "2026-12-31";
+    var isToday = ds === "2027-01-01";
     var inner = '<span><b>'+day+'</b>'+(isWknd?' <span class="wknd">· weekend</span>':'')+'</span>';
     slist.forEach(function(s){ inner += '<div class="shoot">🎬 '+esc(s.title)+'<br><span style="font-weight:400">'+esc(s.time)+(s.note?" · "+esc(s.note):"")+'</span></div>'; });
     (CAL.leave[p]||[]).forEach(function(lv){ if (ds>=lv[0] && ds<=lv[1]) inner += '<div class="leave">🏖️ '+esc(lv[2])+' — leave / away, do not book</div>'; });
@@ -98,7 +98,7 @@ function renderCal(){
         + '</ul></details>';
     }
     tlist.forEach(function(t){
-      var isOver = ds < "2026-12-31";
+      var isOver = ds < "2027-01-01";
       inner += '<div class="task">'+esc(t.board)+' — '+esc(t.sub)+'<br><span style="color:#555">'+esc(t.status)+(t.hrs?" · "+esc(t.hrs)+"h":"")+(isOver?' · <span class="ovtag">OVERDUE</span>':"")+'</span></div>';
     });
     if (!tlist.length && !slist.length && !alist.length) inner += '<div class="noTask">No task due</div>';
@@ -112,13 +112,13 @@ function renderCal(){
 document.getElementById("dPrev").onclick = function(){
   var parts = calState.month.split("-"); var y = parseInt(parts[0],10), m = parseInt(parts[1],10)-1;
   var d = new Date(y, m-1, 1);
-  if (calState.month <= "2026-12") return;
+  if (calState.month <= "2027-01") return;
   calState.month = d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0"); saveCal(); renderCal();
 };
 document.getElementById("dNext").onclick = function(){
   var parts = calState.month.split("-"); var y = parseInt(parts[0],10), m = parseInt(parts[1],10)-1;
   var d = new Date(y, m+1, 1);
-  if (calState.month >= "2027-02") return;
+  if (calState.month >= "2027-03") return;
   calState.month = d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0"); saveCal(); renderCal();
 };
 if (bridge && window.addEventListener) { window.addEventListener("hatch-widget-state", function(e){ if (e.detail && e.detail.state) { calState = e.detail.state; renderSide(); renderCal(); } }); }
